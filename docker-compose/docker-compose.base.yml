@@ -1,3 +1,19 @@
+x-osie-api: &osie-api
+  image: ghcr.io/osie/osie-api:${OSIE_API_VERSION:-latest}
+  user: root
+  environment:
+    SPRING_CONFIG_LOCATION: /opt/osie/api/application.yml
+    MONGODB_URI: mongodb://osie:${MONGODB_PASSWORD:-osie}@mongodb:27017/osie?authSource=admin
+    RABBITMQ_HOST: rabbitmq
+    RABBITMQ_PORT: 5672
+    RABBITMQ_USERNAME: osie
+    RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-osie}
+    OSIE_ENCRYPTION_KEY: ${OSIE_ENCRYPTION_KEY:-change-me-in-production}
+  volumes:
+    - ./config/application.yml:/opt/osie/api/application.yml:ro
+  networks:
+    - osie-network
+
 services:
   mongodb:
     image: mongo:7
@@ -36,28 +52,29 @@ services:
       retries: 5
       start_period: 30s
 
-  osie-api:
-    image: ghcr.io/osie/osie-api:${OSIE_API_VERSION:-latest}
-    container_name: osie-api
-    restart: unless-stopped
-    user: root
+  # Builds the indexes and runs the data migrations of the image's release, then exits; osie-api starts after it succeeded.
+  osie-api-upgrade:
+    <<: *osie-api
+    container_name: osie-api-upgrade
+    restart: "no"
+    command: ["osie-api", "--osie.mode=upgrade"]
     depends_on:
       mongodb:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-    environment:
-      SPRING_CONFIG_LOCATION: /opt/osie/api/application.yml
-      MONGODB_URI: mongodb://osie:${MONGODB_PASSWORD:-osie}@mongodb:27017/osie?authSource=admin
-      RABBITMQ_HOST: rabbitmq
-      RABBITMQ_PORT: 5672
-      RABBITMQ_USERNAME: osie
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-osie}
-      OSIE_ENCRYPTION_KEY: ${OSIE_ENCRYPTION_KEY:-change-me-in-production}
-    volumes:
-      - ./config/application.yml:/opt/osie/api/application.yml:ro
-    networks:
-      - osie-network
+
+  osie-api:
+    <<: *osie-api
+    container_name: osie-api
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      osie-api-upgrade:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
       interval: 20s

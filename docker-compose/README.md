@@ -76,6 +76,27 @@ docker compose down
 docker compose up -d --force-recreate
 ```
 
+### Upgrading
+
+Each release builds the database indexes and runs the data migrations it needs in the one-shot service
+`osie-api-upgrade`, before `osie-api` starts. On a large database this can take an hour or more. Run it
+on its own first: you follow its progress, and the running API keeps serving until `up -d` replaces it.
+
+```bash
+cd /opt/osie
+docker compose pull
+docker compose run --rm osie-api-upgrade
+docker compose up -d
+```
+
+- `osie-api-upgrade` exits 0 once every step is done, or non-zero naming the step that failed. `osie-api`
+  does not start until it has succeeded.
+- Stopping it is safe: run it again and it resumes where it stopped. `up -d` runs it again too, and finds
+  nothing left to do.
+- To see what an upgrade will run and how long it should take, before stopping anything:
+  `docker compose run --rm osie-api-upgrade osie-api --osie.mode=upgrade --plan`.
+- The installer runs these steps when you re-run it.
+
 ## Local Development
 
 Copy `.env.example` to `.env`, set `PUBLIC_HOSTNAME=localhost`, then:
