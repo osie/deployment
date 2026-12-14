@@ -420,6 +420,9 @@ start_services() {
 
     cd "${INSTALL_DIR}"
 
+    log "Pulling the images..."
+    docker compose pull
+
     log "Upgrading the database: indexes and data migrations of this release (on a large database this can take an hour)..."
     docker compose run --rm osie-api-upgrade
 

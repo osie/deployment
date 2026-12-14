@@ -45,6 +45,7 @@ sudo bash install.sh --branch feat/my-branch
 The installer is idempotent. Re-running it will:
 - Pull fresh compose files and config from git
 - Preserve existing secrets (passwords, encryption key)
+- Pull the images and run the database upgrade (see [Upgrading](#upgrading))
 - Force-recreate all containers
 
 ### File Layout (`/opt/osie`)
@@ -91,6 +92,8 @@ docker compose up -d
 
 - `osie-api-upgrade` exits 0 once every step is done, or non-zero naming the step that failed. `osie-api`
   does not start until it has succeeded.
+- `up -d` on its own replaces the running API before it runs the upgrade: the API is down until the upgrade
+  ends, and stays down if a step fails. Run the upgrade first.
 - Stopping it is safe: run it again and it resumes where it stopped. `up -d` runs it again too, and finds
   nothing left to do.
 - To see what an upgrade will run and how long it should take, before stopping anything:
