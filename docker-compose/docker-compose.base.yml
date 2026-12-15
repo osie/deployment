@@ -9,6 +9,8 @@ x-osie-api: &osie-api
     RABBITMQ_USERNAME: osie
     RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-osie}
     OSIE_ENCRYPTION_KEY: ${OSIE_ENCRYPTION_KEY:-change-me-in-production}
+    OSIE_SELF_ADMINBASEURL: ${ADMIN_HOSTNAME:+https://${ADMIN_HOSTNAME}}
+    OSIE_SELF_ADMINPATH: ${OSIE_ADMIN_CONTEXT_PREFIX-osie_admin}
   volumes:
     - ./config/application.yml:/opt/osie/api/application.yml:ro
   networks:
@@ -106,7 +108,7 @@ services:
       osie-api:
         condition: service_healthy
     environment:
-      OSIE_CONTEXT_PREFIX: osie_admin
+      OSIE_CONTEXT_PREFIX: ${OSIE_ADMIN_CONTEXT_PREFIX-osie_admin}
       OSIE_API_URL: https://${PUBLIC_HOSTNAME:?PUBLIC_HOSTNAME must be set}/api-v1
       OSIE_OAUTH2_ISSUER: https://${PUBLIC_HOSTNAME:?PUBLIC_HOSTNAME must be set}
       OSIE_OAUTH2_CLIENT_ID: ${OSIE_OAUTH2_ADMIN_CLIENT_ID:-cloud-admin}

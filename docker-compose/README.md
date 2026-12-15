@@ -21,6 +21,7 @@ The installer will interactively guide you through setup. It:
 | Option | Description |
 |---|---|
 | `--hostname DOMAIN` | Public hostname (skips interactive prompt, enables domain mode) |
+| `--admin-hostname DOMAIN` | The admin console's own hostname, served at its root (recommended, domain mode only) |
 | `--skip-dns-check` | Skip DNS verification |
 | `--branch BRANCH` | Git branch to clone (default: `main`) |
 
@@ -32,6 +33,9 @@ sudo bash install.sh
 
 # Non-interactive with domain
 sudo bash install.sh --hostname osie.example.com
+
+# With the admin console on its own hostname
+sudo bash install.sh --hostname osie.example.com --admin-hostname admin.osie.example.com
 
 # Non-interactive, skip DNS check
 sudo bash install.sh --hostname osie.example.com --skip-dns-check
@@ -102,6 +106,34 @@ docker compose up -d
 - The admin console's image is `ghcr.io/osie/osie-admin-ui`. Take this repository's
   `docker-compose.base.yml` before you pull (the installer does): the old file keeps pulling
   `ghcr.io/osie/osie-admin`, which is no longer published.
+
+### The admin console on its own hostname
+
+By default the admin console answers at `https://<PUBLIC_HOSTNAME>/osie_admin/`. The recommended setup
+gives it a hostname of its own, served at the root: run the installer with `--admin-hostname`, which it
+keeps on later runs. Without the installer, add to `.env`:
+
+```bash
+ADMIN_HOSTNAME=admin.osie.example.com
+OSIE_ADMIN_CONTEXT_PREFIX=
+```
+
+and create `caddy/sites/admin.caddy`:
+
+```
+admin.osie.example.com {
+    reverse_proxy osie-admin:80
+}
+```
+
+then run `docker compose up -d`.
+
+- Choose a hostname under the portal's domain and point its DNS name at the server. Caddy requests
+  its certificate. The console calls the API on the portal's hostname, and the sign-in session holds
+  only between hostnames of the same site.
+- With OSIE's own sign-in, nothing else changes. With an external identity provider, register
+  `https://admin.osie.example.com/` as a redirect URI and a post-logout redirect URI of the admin
+  client.
 
 ## Local Development
 
