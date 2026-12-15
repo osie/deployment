@@ -126,7 +126,8 @@ admin.osie.example.com {
 }
 ```
 
-then run `docker compose up -d`.
+then run `docker compose up -d` and `docker compose restart caddy`: Caddy reads the new site only when it
+starts.
 
 - Choose a hostname under the portal's domain and point its DNS name at the server. Caddy requests
   its certificate. The console calls the API on the portal's hostname, and the sign-in session holds
