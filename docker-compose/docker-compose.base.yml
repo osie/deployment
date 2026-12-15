@@ -99,17 +99,17 @@ services:
       - osie-network
 
   osie-admin:
-    image: ghcr.io/osie/osie-admin:${OSIE_ADMIN_VERSION:-latest}
+    image: ghcr.io/osie/osie-admin-ui:${OSIE_ADMIN_VERSION:-latest}
     container_name: osie-admin
     restart: unless-stopped
     depends_on:
       osie-api:
         condition: service_healthy
     environment:
+      OSIE_CONTEXT_PREFIX: osie_admin
       OSIE_API_URL: https://${PUBLIC_HOSTNAME:?PUBLIC_HOSTNAME must be set}/api-v1
       OSIE_OAUTH2_ISSUER: https://${PUBLIC_HOSTNAME:?PUBLIC_HOSTNAME must be set}
       OSIE_OAUTH2_CLIENT_ID: ${OSIE_OAUTH2_ADMIN_CLIENT_ID:-cloud-admin}
-      OSIE_OAUTH2_SCOPES: ${OSIE_OAUTH2_SCOPES:-openid profile email}
     networks:
       - osie-network
 

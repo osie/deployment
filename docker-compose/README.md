@@ -99,6 +99,9 @@ docker compose up -d
 - To see what an upgrade will run and how long it should take, before stopping anything:
   `docker compose run --rm osie-api-upgrade osie-api --osie.mode=upgrade --plan`.
 - The installer runs these steps when you re-run it.
+- The admin console's image is `ghcr.io/osie/osie-admin-ui`. Take this repository's
+  `docker-compose.base.yml` before you pull (the installer does): the old file keeps pulling
+  `ghcr.io/osie/osie-admin`, which is no longer published.
 
 ## Local Development
 
