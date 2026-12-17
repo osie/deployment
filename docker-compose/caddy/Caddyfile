@@ -42,3 +42,5 @@
         reverse_proxy osie-ui:80
     }
 }
+
+import sites/*.caddy
